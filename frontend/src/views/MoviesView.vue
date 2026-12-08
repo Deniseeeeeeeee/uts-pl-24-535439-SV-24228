@@ -119,6 +119,51 @@ async function loadMovies() {
   }
 }
 
+// ---------- Watchlist "Tonton nanti" (PRD.md) ----------
+// Batas 5 film TIDAK dicek di sini: aturannya milik server. Frontend hanya
+// menampilkan pesan 409/422 yang dikirim API, supaya aturan tidak ada di dua tempat.
+const watchlist = ref([])
+const watchLimit = ref(5)
+const watchBusy = ref(null) // id film yang sedang diproses
+const watchIds = computed(() => new Set(watchlist.value.map((w) => w.movie_id)))
+
+async function loadWatchlist() {
+  try {
+    const { data } = await api.get('/watchlist')
+    watchlist.value = data.data
+    watchLimit.value = data.meta.limit
+  } catch {
+    notify('Gagal memuat watchlist.', 'error')
+  }
+}
+
+async function addToWatchlist(movie) {
+  watchBusy.value = movie.id
+  try {
+    await api.post('/watchlist', { movie_id: movie.id })
+    notify(`"${movie.title}" masuk watchlist.`)
+    await loadWatchlist()
+  } catch (e) {
+    // 409 (sudah ada) atau 422 (penuh / film tidak ada): tampilkan pesan dari server
+    notify(e.response?.data?.message || 'Gagal menambah ke watchlist.', 'error')
+  } finally {
+    watchBusy.value = null
+  }
+}
+
+async function removeFromWatchlist(movieId, title) {
+  watchBusy.value = movieId
+  try {
+    await api.delete(`/watchlist/${movieId}`)
+    notify(`"${title}" dihapus dari watchlist.`)
+    await loadWatchlist()
+  } catch (e) {
+    notify(e.response?.data?.message || 'Gagal menghapus dari watchlist.', 'error')
+  } finally {
+    watchBusy.value = null
+  }
+}
+
 async function save() {
   errors.value = {}
   saving.value = true
@@ -166,7 +211,7 @@ async function confirmDelete() {
     await api.delete(`/movies/${deleting.value.id}`)
     notify(`"${deleting.value.title}" berhasil dihapus.`)
     deleting.value = null
-    await loadMovies()
+    await Promise.all([loadMovies(), loadWatchlist()]) // film terhapus ikut hilang dari watchlist
   } catch {
     notify('Gagal menghapus film.', 'error')
   } finally {
@@ -192,6 +237,7 @@ function onKey(e) {
 
 onMounted(() => {
   loadMovies()
+  loadWatchlist()
   window.addEventListener('keydown', onKey)
 })
 onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
@@ -208,6 +254,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
       <nav class="nav-links">
         <a href="#koleksi" class="active">Koleksi</a>
+        <a href="#watchlist">Watchlist ({{ watchlist.length }}/{{ watchLimit }})</a>
         <a href="#koleksi" @click="sortBy = 'rating'">Rating Tertinggi</a>
         <a href="#koleksi" @click="sortBy = 'tahun'">Terbaru Rilis</a>
       </nav>
@@ -258,6 +305,45 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           <div class="stat"><strong>{{ stats.avg }}</strong><span>Rata-rata rating</span></div>
           <div class="stat"><strong>{{ stats.genres }}</strong><span>Genre</span></div>
         </div>
+      </div>
+    </section>
+
+    <!-- ================= Watchlist ================= -->
+    <section id="watchlist" class="section watch-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2>Watchlist Saya</h2>
+            <p class="muted">
+              {{ watchlist.length }} dari {{ watchLimit }} film · klik "Tonton nanti" di kartu film untuk menambah
+            </p>
+          </div>
+          <div class="watch-meter" :class="{ full: watchlist.length >= watchLimit }" aria-hidden="true">
+            <span v-for="n in watchLimit" :key="n" :class="{ on: n <= watchlist.length }"></span>
+          </div>
+        </div>
+
+        <p v-if="!watchlist.length" class="watch-empty muted">
+          Watchlist masih kosong.
+        </p>
+        <ul v-else class="watch-list">
+          <li v-for="w in watchlist" :key="w.movie_id" class="watch-item">
+            <div class="watch-thumb" :style="posterStyle(w.movie.title)">{{ initials(w.movie.title) }}</div>
+            <div class="watch-text">
+              <strong>{{ w.movie.title }}</strong>
+              <span class="muted">{{ w.movie.release_year }} · {{ w.movie.genre }}</span>
+            </div>
+            <button
+              class="btn btn-ghost btn-icon"
+              :aria-label="`Hapus ${w.movie.title} dari watchlist`"
+              title="Hapus dari watchlist"
+              :disabled="watchBusy === w.movie_id"
+              @click="removeFromWatchlist(w.movie_id, w.movie.title)"
+            >
+              <AppIcon name="close" />
+            </button>
+          </li>
+        </ul>
       </div>
     </section>
 
@@ -364,6 +450,23 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
               </div>
               <span class="director">{{ movie.director }}</span>
               <p v-if="movie.synopsis" class="syn">{{ movie.synopsis }}</p>
+              <button
+                v-if="watchIds.has(movie.id)"
+                class="watch-btn is-on"
+                :disabled="watchBusy === movie.id"
+                :title="`Hapus ${movie.title} dari watchlist`"
+                @click="removeFromWatchlist(movie.id, movie.title)"
+              >
+                <AppIcon name="check" /> Di watchlist
+              </button>
+              <button
+                v-else
+                class="watch-btn"
+                :disabled="watchBusy === movie.id"
+                @click="addToWatchlist(movie)"
+              >
+                <AppIcon name="bookmark" /> Tonton nanti
+              </button>
             </div>
           </article>
         </div>

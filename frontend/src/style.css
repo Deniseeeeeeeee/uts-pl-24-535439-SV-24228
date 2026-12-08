@@ -541,3 +541,26 @@ a { color: inherit; }
   .user-name { display: none; }
   .toast-wrap { left: 16px; right: 16px; }
 }
+
+/* ---------- Watchlist "Tonton nanti" ---------- */
+.watch-section { padding-top: 32px; padding-bottom: 24px; }
+.watch-meter { display: flex; gap: 6px; }
+.watch-meter span { width: 26px; height: 8px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--border); }
+.watch-meter span.on { background: var(--accent); border-color: var(--accent); }
+.watch-meter.full span.on { background: var(--primary); border-color: var(--primary); }
+.watch-empty { margin: 0; padding: 18px; border: 1px dashed var(--border); border-radius: var(--radius); text-align: center; }
+.watch-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+.watch-item { display: flex; align-items: center; gap: 12px; padding: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.watch-thumb { width: 44px; height: 60px; flex-shrink: 0; border-radius: 8px; display: grid; place-items: center; font-weight: 800; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5); }
+.watch-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
+.watch-text strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.watch-text span { font-size: 0.8rem; }
+.watch-btn {
+  margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 8px 10px; border-radius: 10px; font: inherit; font-size: 0.82rem; font-weight: 600;
+  color: var(--text); background: var(--surface-2); border: 1px solid var(--border); cursor: pointer;
+}
+.watch-btn:hover { border-color: var(--accent); }
+.watch-btn.is-on { color: var(--accent); border-color: var(--accent); background: rgba(245, 197, 24, 0.08); }
+.watch-btn:disabled { opacity: 0.55; cursor: wait; }
+.watch-btn svg { width: 15px; height: 15px; }
