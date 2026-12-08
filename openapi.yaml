@@ -1,0 +1,166 @@
+openapi: 3.0.3
+info:
+  title: Movie API — Watchlist
+  version: 1.0.0
+  description: |
+    Endpoint fitur watchlist "Tonton nanti". Setiap pengguna punya watchlist pribadi
+    berisi paling banyak 5 film. Acceptance criteria lengkap ada di PRD.md.
+servers:
+  - url: http://localhost:8000
+security:
+  - bearerAuth: []
+
+paths:
+  /api/watchlist:
+    get:
+      summary: Daftar film di watchlist milik pengguna yang login
+      description: Diurutkan dari yang terakhir ditambahkan (terbaru di atas).
+      operationId: listWatchlist
+      responses:
+        "200":
+          description: Watchlist pengguna (bisa kosong)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, data, meta]
+                properties:
+                  message: { type: string, example: Watchlist berhasil diambil. }
+                  data:
+                    type: array
+                    maxItems: 5
+                    items: { $ref: "#/components/schemas/WatchlistItem" }
+                  meta:
+                    type: object
+                    required: [count, limit]
+                    properties:
+                      count: { type: integer, example: 2 }
+                      limit: { type: integer, example: 5 }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+
+    post:
+      summary: Tambahkan film ke watchlist
+      operationId: addToWatchlist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [movie_id]
+              properties:
+                movie_id: { type: integer, example: 3 }
+      responses:
+        "201":
+          description: Film ditambahkan ke watchlist
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [message, data]
+                properties:
+                  message: { type: string, example: Film ditambahkan ke watchlist. }
+                  data: { $ref: "#/components/schemas/WatchlistItem" }
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "409":
+          description: Film sudah ada di watchlist pengguna ini (dicek sebelum batas 5)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Message" }
+              example:
+                message: Film sudah ada di watchlist.
+        "422":
+          description: movie_id kosong / tidak ada, atau watchlist sudah berisi 5 film
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ValidationError" }
+              examples:
+                penuh:
+                  summary: Watchlist sudah 5 film
+                  value:
+                    message: "Watchlist penuh: maksimal 5 film. Hapus satu film dulu."
+                    errors:
+                      movie_id: ["Watchlist penuh: maksimal 5 film. Hapus satu film dulu."]
+                filmTidakAda:
+                  summary: movie_id tidak ada di tabel movies
+                  value:
+                    message: The selected movie id is invalid.
+                    errors:
+                      movie_id: ["The selected movie id is invalid."]
+
+  /api/watchlist/{movie_id}:
+    delete:
+      summary: Hapus film dari watchlist milik pengguna yang login
+      operationId: removeFromWatchlist
+      parameters:
+        - name: movie_id
+          in: path
+          required: true
+          description: id film (bukan id baris watchlist)
+          schema: { type: integer }
+      responses:
+        "204":
+          description: Film dihapus dari watchlist (tanpa body)
+        "401": { $ref: "#/components/responses/Unauthenticated" }
+        "404":
+          description: Film tidak ada di watchlist pengguna ini
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Message" }
+              example:
+                message: Film tidak ada di watchlist kamu.
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      description: Token Sanctum dari POST /api/login
+
+  responses:
+    Unauthenticated:
+      description: Token tidak dikirim atau tidak valid
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Message" }
+          example:
+            message: Unauthenticated.
+
+  schemas:
+    Message:
+      type: object
+      required: [message]
+      properties:
+        message: { type: string }
+
+    ValidationError:
+      type: object
+      required: [message, errors]
+      properties:
+        message: { type: string }
+        errors:
+          type: object
+          additionalProperties:
+            type: array
+            items: { type: string }
+
+    Movie:
+      type: object
+      properties:
+        id: { type: integer, example: 3 }
+        title: { type: string, example: Spirited Away }
+        director: { type: string, example: Hayao Miyazaki }
+        genre: { type: string, example: Animation }
+        release_year: { type: integer, example: 2001 }
+        rating: { type: number, format: float, example: 8.6 }
+        synopsis: { type: string, nullable: true }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+
+    WatchlistItem:
+      type: object
+      required: [movie_id, added_at, movie]
+      properties:
+        movie_id: { type: integer, example: 3 }
+        added_at: { type: string, format: date-time, example: "2026-12-08T10:15:00+00:00" }
+        movie: { $ref: "#/components/schemas/Movie" }
