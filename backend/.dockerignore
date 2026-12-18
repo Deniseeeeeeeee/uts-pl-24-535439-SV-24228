@@ -1,17 +1,32 @@
+# P12: apa saja yang TIDAK boleh ikut masuk ke build context / image backend.
+# Rahasia dan riwayat git
 .git
+.gitignore
+.gitattributes
 .github
-vendor
-node_modules
 .env
 .env.*
 !.env.example
+*.pem
+*.key
+# Dependensi (dipasang ulang oleh composer di dalam image)
+vendor
+node_modules
+# File pengujian dan alat pengembangan
+tests
+phpunit.xml
+.phpunit.result.cache
+postman
+database/database.sqlite
+*.md
+.editorconfig
+# Sisa runtime lokal
 bootstrap/cache/*.php
 storage/logs/*
 storage/framework/cache/data/*
 storage/framework/sessions/*
 storage/framework/views/*
-database/database.sqlite
-tests
-postman
+storage/framework/testing/*
+# File Docker sendiri
 Dockerfile
 .dockerignore

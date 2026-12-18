@@ -1,0 +1,6 @@
+# P12: skrip dan konfigurasi yang dijalankan di Linux (container / GitHub Actions) selalu LF,
+# walaupun repo di-checkout di Windows. CRLF membuat bash dan Apache gagal membaca file.
+*.sh           text eol=lf
+Dockerfile     text eol=lf
+*.conf         text eol=lf
+.trivyignore   text eol=lf

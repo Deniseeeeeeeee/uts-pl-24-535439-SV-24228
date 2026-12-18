@@ -1,0 +1,15 @@
+# P12: risiko yang SENGAJA diterima (dibaca oleh tools/trivy-scan.sh).
+# Setiap baris wajib punya alasan dan tanggal kedaluwarsa (exp:). Setelah tanggal itu
+# Trivy kembali melaporkannya, sehingga keputusan ini harus ditinjau ulang, tidak terlupa.
+
+# laravel/framework v10.50.5: tambalannya HANYA ada di Laravel 12/13 (upgrade mayor 2 versi,
+# butuh PHP >= 8.2, Sanctum 4, struktur app baru). Tidak bisa dikerjakan aman hari ini.
+# Rencana: upgrade ke Laravel 12 sebelum tanggal kedaluwarsa di bawah.
+# - DoS lewat body JSON rakitan. Mitigasi: Nginx menolak body /api > 64 KB (client_max_body_size).
+CVE-2026-142612 exp:2027-03-31
+# - Validasi numeric dengan eksponen ekstrem. Mitigasi: semua endpoint yang memakai aturan
+#   numeric (POST/PUT /api/movies) hanya untuk pengguna yang sudah login.
+CVE-2026-142610 exp:2027-03-31
+# - CRLF injection pada aturan validasi email. Dampak rendah: aplikasi tidak mengirim email,
+#   dan nilai email hanya dipakai untuk mencari user saat login.
+GHSA-5vg9-5847-vvmq exp:2027-03-31

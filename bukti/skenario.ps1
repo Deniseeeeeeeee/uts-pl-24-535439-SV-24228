@@ -17,6 +17,7 @@ param([switch]$NoPause)
 $ErrorActionPreference = 'Continue'
 $Root  = Split-Path -Parent $PSScriptRoot
 $Bukti = $PSScriptRoot
+# P12: port 8000 sudah ditutup di compose.yaml; skrip arsip P10 ini perlu port itu dibuka sementara.
 $Base  = 'http://localhost:8000'
 Set-Location $Root
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
@@ -136,7 +137,7 @@ $r = Send 'POST' '/api/login' @{ email = 'bukan-email'; password = '' }
 Note $f "[WARNING] POST /api/login dengan input tidak valid -> HTTP $($r.Code)"
 
 # login sungguhan untuk dapat token (token TIDAK dicetak/disimpan)
-$r = Send 'POST' '/api/login' @{ email = 'admin@example.com'; password = 'password123' }
+$r = Send 'POST' '/api/login' @{ email = 'admin@example.com'; password = $env:SEED_ADMIN_PASSWORD }
 $token = ($r.Body | ConvertFrom-Json).token
 Note $f "Login admin -> HTTP $($r.Code) (token disimpan di memori saja)"
 
