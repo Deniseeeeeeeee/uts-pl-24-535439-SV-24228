@@ -1,0 +1,39 @@
+# P12: pemindaian keamanan otomatis dengan Trivy.
+# Berjalan saat push DAN terjadwal mingguan (CVE baru terus terbit walaupun kode tidak berubah).
+name: Trivy
+
+on:
+  push:
+  schedule:
+    # Setiap Senin 01:00 UTC (08:00 WIB)
+    - cron: "0 1 * * 1"
+  workflow_dispatch:
+
+# Token GITHUB_TOKEN hanya boleh membaca isi repo
+permissions:
+  contents: read
+
+concurrency:
+  group: trivy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  trivy:
+    name: Trivy (CRITICAL & HIGH)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      # Build image dengan nama yang sama seperti docker compose di laptop
+      - name: Build image app dan frontend
+        run: |
+          docker build -t uts-pl-24-535439-sv-24228-app:latest ./backend
+          docker build -t uts-pl-24-535439-sv-24228-frontend:latest --build-arg VITE_API_URL=/api ./frontend
+
+      # Skrip yang sama dengan yang dijalankan di laptop (tools/trivy-scan.sh).
+      # Job gagal (merah) kalau ada temuan CRITICAL/HIGH yang sudah punya tambalan.
+      - name: Jalankan Trivy
+        run: bash tools/trivy-scan.sh
