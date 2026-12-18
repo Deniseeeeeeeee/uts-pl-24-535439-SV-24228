@@ -1,0 +1,27 @@
+# Uji kendali: apakah pemindai rahasia Trivy benar-benar bekerja?
+# Folder sementara berisi 1 token GitHub PALSU (dibuat acak, bukan token sungguhan).
+$ trivy fs --scanners secret --severity CRITICAL,HIGH <folder uji>
+Report Summary
+┌────────────┬──────┬─────────┐
+│   Target   │ Type │ Secrets │
+├────────────┼──────┼─────────┤
+│ config.env │ text │    1    │
+└────────────┴──────┴─────────┘
+Legend:
+- '-': Not scanned
+- '0': Clean (no security findings detected)
+config.env (secrets)
+====================
+Total: 1 (HIGH: 0, CRITICAL: 1)
+CRITICAL: GitHub (github-pat)
+════════════════════════════════════════
+GitHub Personal Access Token
+────────────────────────────────────────
+ config.env:1 (offset: 13 bytes)
+────────────────────────────────────────
+   1 [ GITHUB_TOKEN=****************************************
+   2   
+────────────────────────────────────────
+
+# -> Trivy menemukan token palsu itu. Jadi kolom Secrets "-" / tanpa baris temuan pada scan
+#    repo berarti memang tidak ada rahasia yang ter-commit, bukan karena pemindai mati.

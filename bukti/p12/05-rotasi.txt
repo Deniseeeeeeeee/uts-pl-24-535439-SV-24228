@@ -1,0 +1,19 @@
+# 1) Password admin LAMA (yang tertulis di riwayat git) sudah tidak berlaku
+$ curl -X POST http://localhost:8080/api/login -d {"email":"admin@example.com","password":"password123"}
+{"message":"Email atau password salah."}   -> HTTP 401
+
+# 2) Password admin BARU dari .env (SEED_ADMIN_PASSWORD, nilai tidak ditampilkan)
+$ curl -X POST http://localhost:8080/api/login -d {"email":"admin@example.com","password":"$SEED_ADMIN_PASSWORD"}
+   -> HTTP 200
+
+# 3) Password DB lama (= placeholder publik di .env.example) sudah ditolak MySQL
+$ docker compose exec db mysql -u movie_user -p<placeholder lama>
+ERROR 1045 (28000): Access denied for user 'movie_user'@'localhost' (using password: YES)
+$ docker compose exec db mysql -u root -p<placeholder lama>
+ERROR 1045 (28000): Access denied for user 'root'@'localhost' (using password: YES)
+$ docker compose exec db mysql -u movie_user -p$DB_PASSWORD   (password baru dari .env)
+login OK
+
+# 4) Data tetap utuh setelah rotasi (ALTER USER, volume tidak dihapus)
+film	watchlist	token_aktif
+6	4	1
