@@ -15,8 +15,10 @@ services:
   # 6a: service basis data (MySQL)
   # ------------------------------------------------------------
   db:
-    image: mysql:8.0
+    # P12: dikunci ke versi persis + digest (sebelumnya "mysql:8.0" yang isinya bisa berganti diam-diam)
+    image: mysql:8.0.46@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
     restart: unless-stopped
+    # P12: TIDAK ada "ports:". MySQL hanya bisa dicapai service lain lewat jaringan internal compose.
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
       MYSQL_USER: ${DB_USERNAME}
@@ -62,19 +64,27 @@ services:
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
       DB_CONNECT_TIMEOUT: 3
+      # P12: password akun admin awal dibaca dari .env, tidak lagi tertulis di kode seeder
+      SEED_ADMIN_PASSWORD: ${SEED_ADMIN_PASSWORD:?Isi SEED_ADMIN_PASSWORD di file .env}
+    # P12: container tidak boleh menaikkan hak akses (setuid/sudo) dan tidak butuh capability Linux apa pun,
+    # karena Apache berjalan sebagai user "app" di port 8080.
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     # P10: DNS lookup ke host "db" yang sedang mati bisa makan ~15 detik.
     # Batasi supaya /health cepat membalas 503, bukan menggantung.
     dns_opt:
       - timeout:1
       - attempts:1
-    ports:
-      # Opsional: supaya API dan /health bisa diuji langsung dari laptop
-      - "8000:80"
+    # P12: "ports: 8000:80" DIHAPUS. Browser sudah lewat frontend (Nginx meneruskan /api ke app:8080),
+    # healthcheck berjalan di dalam container, dan Prometheus mengambil /metrics lewat jaringan internal.
+    # Dengan begitu /metrics dan /health tidak lagi bisa dibuka dari luar.
     # P10: Docker memanggil GET /health di dalam container.
     # /health membalas 503 kalau DB/cache gagal -> curl -f keluar non-zero -> unhealthy.
     healthcheck:
       # Saat DB mati, lookup DNS "db" masih butuh ~5 detik, jadi batas curl 8 detik.
-      test: ["CMD", "curl", "-fsS", "--max-time", "8", "http://localhost/health"]
+      test: ["CMD", "curl", "-fsS", "--max-time", "8", "http://localhost:8080/health"]
       interval: 10s
       timeout: 10s
       retries: 3
@@ -94,11 +104,17 @@ services:
     depends_on:
       app:
         condition: service_healthy
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # P12: satu-satunya port aplikasi yang DIPERTAHANKAN. Ini pintu masuk pengguna:
+    # halaman Vue + /api (diteruskan ke app). Nginx non-root mendengar di 8080 di dalam container.
     ports:
-      - "8080:80"
+      - "8080:8080"
     # wget sudah tersedia di image nginx:alpine (BusyBox)
     healthcheck:
-      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
       interval: 15s
       timeout: 5s
       retries: 3
@@ -122,8 +138,9 @@ services:
     volumes:
       - ./monitoring/prometheus:/etc/prometheus:ro
       - prometheus_data:/prometheus
-    ports:
-      - "127.0.0.1:9090:9090"
+    # P12: "ports: 127.0.0.1:9090" DIHAPUS. Grafana membaca Prometheus lewat jaringan internal
+    # (http://prometheus:9090). Kalau perlu membuka UI-nya sesekali:
+    #   docker compose exec prometheus wget -qO- http://localhost:9090/api/v1/alerts
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://localhost:9090/-/healthy"]
       interval: 15s
@@ -151,6 +168,8 @@ services:
       - grafana_data:/var/lib/grafana
       - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
       - ./monitoring/grafana/dashboards:/etc/grafana/dashboards:ro
+    # P12: DIPERTAHANKAN, tetapi hanya di 127.0.0.1 (laptop sendiri, tidak terlihat dari Wi-Fi/LAN).
+    # Grafana satu-satunya pintu untuk melihat dashboard & alarm, dan sudah dilindungi password dari .env.
     ports:
       - "127.0.0.1:3000:3000"
     healthcheck:
@@ -177,8 +196,8 @@ services:
       - /var/run:/var/run:ro
       - /sys:/sys:ro
       - /var/lib/docker/:/var/lib/docker:ro
-    ports:
-      - "127.0.0.1:8081:8080"
+    # P12: "ports: 127.0.0.1:8081" DIHAPUS. UI cAdvisor tidak dipakai; Prometheus mengambil
+    # metriknya lewat jaringan internal (cadvisor:8080).
     logging: *default-logging
 
   # CPU, memori, disk mesin host

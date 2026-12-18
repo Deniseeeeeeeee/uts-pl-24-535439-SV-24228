@@ -18,4 +18,4 @@ echo "Mengisi data awal..."
 php artisan db:seed --force
 
 echo "Menjalankan server aplikasi..."
-exec apache2-foreground
+exec httpd -DFOREGROUND

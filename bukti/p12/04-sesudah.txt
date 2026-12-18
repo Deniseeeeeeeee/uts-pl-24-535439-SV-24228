@@ -1,0 +1,36 @@
+$ docker compose ps
+SERVICE         STATUS                    PORTS
+app             Up 9 minutes (healthy)    8080/tcp
+cadvisor        Up 23 minutes (healthy)   8080/tcp
+db              Up 23 minutes (healthy)   3306/tcp, 33060/tcp
+frontend        Up 3 minutes (healthy)    0.0.0.0:8080->8080/tcp, [::]:8080->8080/tcp
+grafana         Up 31 minutes (healthy)   127.0.0.1:3000->3000/tcp
+node-exporter   Up 31 minutes             9100/tcp
+prometheus      Up 23 minutes (healthy)   9090/tcp
+
+$ docker compose exec app whoami
+app
+$ docker compose exec app id
+uid=10001(app) gid=10001(app) groups=10001(app)
+$ docker compose exec frontend whoami
+nginx
+$ docker compose exec frontend id
+uid=101(nginx) gid=102(nginx) groups=82(www-data),102(nginx)
+
+$ docker compose exec app ps -o user,pid,args
+USER     PID   COMMAND
+app          1 httpd -DFOREGROUND
+app         14 httpd -DFOREGROUND
+app         15 httpd -DFOREGROUND
+
+$ docker compose exec app touch /var/www/html/app/coba    # kode aplikasi tidak bisa diubah
+touch: /var/www/html/app/coba: Permission denied
+$ docker compose exec app touch storage/framework/cache/coba   # folder yang memang perlu ditulis
+OK
+
+$ docker image ls (ukuran image SESUDAH vs SEBELUM)
+REPOSITORY:TAG                                  SIZE
+uts-pl-24-535439-sv-24228-frontend:latest       27.2MB
+uts-pl-24-535439-sv-24228-app:latest            118MB
+movie-frontend:sebelum-p12                      73.9MB
+movie-app:sebelum-p12                           865MB

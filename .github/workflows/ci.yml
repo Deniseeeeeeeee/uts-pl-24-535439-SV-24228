@@ -62,7 +62,7 @@ jobs:
 
       - run: npm run build
         env:
-          VITE_API_URL: http://localhost:8000/api
+          VITE_API_URL: /api
 
   # ---------------------------------------------------------------
   # Soal 4: deploy (build image Docker dan unggah ke ghcr.io)
@@ -108,7 +108,7 @@ jobs:
           push: true
           tags: ${{ env.IMAGE_BASE }}-frontend:${{ github.sha }}
           build-args: |
-            VITE_API_URL=${{ vars.VITE_API_URL || 'http://localhost:8000/api' }}
+            VITE_API_URL=${{ vars.VITE_API_URL || '/api' }}
           labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
 
       # Soal 4b: nilai rahasia hanya dibaca dari GitHub Secrets saat runtime,

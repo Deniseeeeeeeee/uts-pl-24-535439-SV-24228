@@ -1,0 +1,20 @@
+$ docker compose ps
+SERVICE         PORTS
+app             0.0.0.0:8000->80/tcp, [::]:8000->80/tcp
+cadvisor        127.0.0.1:8081->8080/tcp
+db              3306/tcp, 33060/tcp
+frontend        0.0.0.0:8080->80/tcp, [::]:8080->80/tcp
+grafana         127.0.0.1:3000->3000/tcp
+node-exporter   9100/tcp
+prometheus      127.0.0.1:9090->9090/tcp
+
+$ docker compose exec app whoami
+root
+$ docker compose exec frontend whoami
+root
+
+$ docker image ls (ukuran image SEBELUM)
+REPOSITORY:TAG                              SIZE
+uts-pl-24-535439-sv-24228-frontend:latest   73.9MB
+uts-pl-24-535439-sv-24228-app:latest        831MB
+uts-pl-24-535439-sv-24228-backend:latest    829MB
