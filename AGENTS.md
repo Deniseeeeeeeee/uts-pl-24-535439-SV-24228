@@ -9,4 +9,6 @@
   `App\Support\LogContext::actor()` (hanya user id dan IP).
 - Jangan commit `.env`. Rahasia baru masuk `.env.example` sebagai placeholder.
 - Tes backend: `cd backend && php artisan test` (SQLite in-memory). Aplikasi utuh:
-  `docker compose up -d --build`, frontend di http://localhost:8080, API di http://localhost:8000.
+  `docker compose up -d --build`, frontend di http://localhost:8080, API lewat http://localhost:8080/api
+  (P12: port 8000 ditutup; app hanya bisa dicapai lewat Nginx frontend).
+- Password admin seed ada di `.env` (`SEED_ADMIN_PASSWORD`), jangan pernah ditulis di kode, README, atau skrip.

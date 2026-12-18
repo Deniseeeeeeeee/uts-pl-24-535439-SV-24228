@@ -1,0 +1,25 @@
+$ git rev-list --all | wc -l      # jumlah commit yang diperiksa
+25
+
+$ git log --all --name-only --format= | grep -E "(^|/)\.env" | sort -u   # file .env yang PERNAH ter-commit
+.env.example
+backend/.env.example
+frontend/.env.example
+
+$ git grep -I -E "<pola kunci/token/password>" $(git rev-list --all)   # pola rahasia di SELURUH riwayat
+       25 backend/database/seeders/DatabaseSeeder.php
+       25 backend/postman/Movie-API.postman_collection.json
+       25 backend/README.md
+       11 bukti/p11/skenario.ps1
+       18 bukti/skenario.ps1
+  (angka = jumlah commit yang memuat file itu; semua temuan adalah password admin seed "password123")
+  -> Sudah DIGANTI (SEED_ADMIN_PASSWORD di .env) dan 7 token Sanctum lama dicabut.
+
+# SEBELUM rotasi: DB_PASSWORD dan DB_ROOT_PASSWORD di .env SAMA PERSIS dengan placeholder publik di
+#   .env.example (ditemukan di 21 versi file) -> dianggap bocor -> diganti dengan ALTER USER.
+# SESUDAH rotasi: apakah nilai di .env laptop pernah ter-commit? (nilai tidak ditampilkan)
+  APP_KEY: ditemukan di 0 file riwayat git
+  DB_PASSWORD: ditemukan di 0 file riwayat git
+  DB_ROOT_PASSWORD: ditemukan di 0 file riwayat git
+  GRAFANA_ADMIN_PASSWORD: ditemukan di 0 file riwayat git
+  SEED_ADMIN_PASSWORD: ditemukan di 0 file riwayat git

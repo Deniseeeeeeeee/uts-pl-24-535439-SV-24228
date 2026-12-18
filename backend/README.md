@@ -40,7 +40,7 @@ php artisan migrate --seed
 php artisan serve
 ```
 
-Akun uji: `admin@example.com` / `password123`
+Akun uji: `admin@example.com`, password diambil dari `SEED_ADMIN_PASSWORD` di `.env` (P12: tidak lagi ditulis di repo).
 
 ## Endpoint
 

@@ -13,6 +13,7 @@ param([switch]$NoPause)
 $ErrorActionPreference = 'Continue'
 $Here = $PSScriptRoot
 $Root = Split-Path -Parent (Split-Path -Parent $Here)
+# P12: port 8000 sudah ditutup di compose.yaml; pakai http://localhost:8080 (lewat Nginx) untuk /api.
 $App  = 'http://localhost:8000'
 $Prom = 'http://localhost:9090'
 $Graf = 'http://localhost:3000'
@@ -73,7 +74,7 @@ function Alert-State($name) {
 $script:Token = $null
 function Login {
     try {
-        $body = @{ email = 'admin@example.com'; password = 'password123' } | ConvertTo-Json
+        $body = @{ email = 'admin@example.com'; password = $env:SEED_ADMIN_PASSWORD } | ConvertTo-Json
         $r = Invoke-RestMethod -Uri "$App/api/login" -Method Post -Body $body -ContentType 'application/json' -Headers @{ Accept = 'application/json' }
         $script:Token = $r.token   # hanya di memori, tidak pernah dicetak/disimpan
     } catch { }

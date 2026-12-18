@@ -6,14 +6,25 @@ use App\Models\Movie;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
+use RuntimeException;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        // P12: password admin TIDAK lagi ditulis di kode (dulu tertulis langsung di sini dan tersimpan di riwayat git,
+        // sehingga dianggap bocor). Nilainya dibaca dari .env; kalau kosong, seeder berhenti
+        // daripada diam-diam membuat akun dengan password lemah.
+        $password = env('SEED_ADMIN_PASSWORD');
+        if (! is_string($password) || strlen($password) < 12) {
+            throw new RuntimeException('SEED_ADMIN_PASSWORD wajib diisi di .env (minimal 12 karakter).');
+        }
+
+        // updateOrCreate juga MENGGANTI password akun yang sudah ada, jadi rotasi cukup
+        // dengan mengubah .env lalu menjalankan ulang container app.
         User::updateOrCreate(
             ['email' => 'admin@example.com'],
-            ['name' => 'Admin Movie', 'password' => Hash::make('password123')]
+            ['name' => 'Admin Movie', 'password' => Hash::make($password)]
         );
 
         $movies = [

@@ -1,6 +1,29 @@
+# ------------------------------------------------------------
+# P12: file rahasia TIDAK boleh masuk git.
+# Semua varian .env diabaikan, kecuali .env.example (hanya berisi placeholder).
+# ------------------------------------------------------------
 .env
-backend/.env
-frontend/.env
+.env.*
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+# kunci dan sertifikat
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+# dump database bisa berisi hash password pengguna
+*.sql
+*.sql.gz
+*.sqlite
+
+# Dependensi dan hasil build
 frontend/node_modules/
 frontend/dist/
+backend/vendor/
+
+# Lain-lain
 .DS_Store
+*.log

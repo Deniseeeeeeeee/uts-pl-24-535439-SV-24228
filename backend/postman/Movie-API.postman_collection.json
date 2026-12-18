@@ -5,7 +5,8 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "base_url", "value": "http://127.0.0.1:8000/api" },
+    { "key": "admin_password", "value": "" },
+    { "key": "base_url", "value": "http://localhost:8080/api" },
     { "key": "token", "value": "" },
     { "key": "movie_id", "value": "1" }
   ],
@@ -33,7 +34,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"password123\"\n}"
+          "raw": "{\n  \"email\": \"admin@example.com\",\n  \"password\": \"{{admin_password}}\"\n}"
         },
         "url": { "raw": "{{base_url}}/login", "host": ["{{base_url}}"], "path": ["login"] }
       }
